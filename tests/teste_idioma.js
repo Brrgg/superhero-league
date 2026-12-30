@@ -26,6 +26,12 @@ assert.strictEqual(tr('3º lugar'), '3rd place');
 assert.strictEqual(tr('Rodada 2: Corvos de Ferro venceu'), 'Round 2: Iron Crows wins');
 assert.strictEqual(tr('MEU TIME'), 'MY TEAM');
 assert.strictEqual(tr('Fundo dos Heróis:'), 'Hero fund:');
+Idioma.atual = 'en';
+const menu = fs.readFileSync('menu.js', 'utf8');
+const conquistas = [...menu.matchAll(/\['\w+', '[fmdl]', '([^']+)', '([^']+)'/g)];
+assert(conquistas.length >= 30, 'poucas conquistas: ' + conquistas.length);
+for (const [, nome, desc] of conquistas) for (const t of [nome, desc]) assert.notStrictEqual(tr(t), t, 'conquista sem traducao: ' + t);
+
 Idioma.atual = 'pt';
 assert.strictEqual(tr('Novo jogo'), 'Novo jogo');
 console.log('idioma ok');

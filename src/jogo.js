@@ -383,11 +383,13 @@ function telaDraft() {
     : `<div class="vaga-draft fora">${carta(l, `<button disabled>${limpo(jogo.times[dono(l)].nome)}</button>`, false, true)}</div>`).join('');
   const times = d.ordem.map(t => `<div class="time-draft${t === vez ? ' vez' : ''}${t === 0 ? ' meu' : ''}"><h3>${limpo(jogo.times[t].nome)}</h3>
     ${Array.from({ length: TITULARES }, (_, i) => d.picks[t][i] ? `<p><span><em>${PAPEL[d.picks[t][i].classe]}</em> · ${FUNCOES[d.picks[t][i].classe]}</span> <b>${geral(d.picks[t][i])}</b></p>` : '<p class="vazio">–</p>').join('')}</div>`).join('');
+  const rolagem = document.querySelector('.cartas-draft')?.scrollTop || 0; // a tela e refeita a cada escolha
   $('sede').innerHTML = `<header class="topo-sede">${topoTime()}<span class="ouro">$${jogo.dinheiro}</span><button class="engrenagem-topo" data-config="1" title="Configurações" aria-label="Configurações">${menu.icone('engrenagem')}</button></header>
-    <main class="quadro"><div class="miolo"><h2 class="titulo-draft">Draft · escolha ${d.vez + 1} de ${jogo.times.length * TITULARES} · ${minha ? 'sua vez' : `vez de ${limpo(jogo.times[vez].nome)}`}</h2>
+    <main class="quadro"><div class="miolo miolo-draft"><h2 class="titulo-draft">Draft · escolha ${d.vez + 1} de ${jogo.times.length * TITULARES} · ${minha ? 'sua vez' : `vez de ${limpo(jogo.times[vez].nome)}`}</h2>
     <div class="times-draft">${times}</div><div class="cartas-draft">${cartas}</div></div></main>`;
   mostrar('sede');
   caber();
+  document.querySelector('.cartas-draft').scrollTop = rolagem;
   clearTimeout(relogioDraft);
   const este = jogo;
   if (!minha) relogioDraft = setTimeout(() => {
@@ -404,6 +406,7 @@ function escolher(id) {
 
 function telaSede() {
   if (jogo.draft) return telaDraft();
+  menu.conferir(jogo); // toda mudanca redesenha a sede: e aqui que as conquistas sao vistas
   const posicao = classificacao(jogo).findIndex(t => t.i === 0) + 1;
   const conteudo = { jogo: abaJogo, tabela: abaTabela, elenco: abaElenco, treino: abaTreino, financas: abaFinancas, mercado: abaMercado, trofeus: abaTrofeus }[aba]();
   $('sede').innerHTML = `<header class="topo-sede">${topoTime()}<span>${posicao}º lugar</span><span class="ouro">$${jogo.dinheiro}</span><button class="engrenagem-topo" data-config="1" title="Configurações" aria-label="Configurações">${menu.icone('engrenagem')}</button></header>
@@ -478,10 +481,13 @@ $('sede').onclick = e => {
     case 'simular': return lutar(false);
     case 'temporada': proximaTemporada(jogo); break;
     case 'contratar': recado = contratar(jogo, id) || (menu.feito('contratou', jogo), ''); break;
-    case 'vender': recado = vender(jogo, id) || 'Vendido.'; break;
+    case 'vender': recado = vender(jogo, id) || (menu.feito('vendeu', jogo), 'Vendido.'); break;
     case 'foco': case 'intensidade': jogo.elenco.find(l => l.id === id)[b.dataset.acao] = b.dataset.valor; break;
-    case 'propor': recado = propor(jogo, id, +b.dataset.valor, trocaCom); if (jogo.elenco.some(l => l.id === id)) alvo = null; break;
-    case 'aceitar': recado = negociar(jogo, jogo.propostas.find(p => p.id === id)) || 'Negócio fechado.'; break;
+    case 'propor': recado = propor(jogo, id, +b.dataset.valor, trocaCom); if (jogo.elenco.some(l => l.id === id)) { alvo = null; menu.feito('trocou', jogo); } break;
+    case 'aceitar': {
+      const troca = jogo.propostas.find(p => p.id === id);
+      recado = negociar(jogo, troca) || (menu.feito('trocou', jogo), 'Negócio fechado.'); break;
+    }
     case 'recusar': recado = recusar(jogo, id); break;
     case 'comprar': recado = comprar(jogo, id) || (menu.feito('comprou', jogo), ''); break;
     case 'vender-item': recado = venderItem(jogo, id) || 'Item vendido.'; break;
@@ -515,12 +521,12 @@ addEventListener('keydown', e => {
 
 telaInicio();
 
-// Nenhuma tela tem barra de rolagem: a tela ou o painel que passa do monitor encolhe ate caber.
+// Fora as cartas do draft, nenhuma tela tem barra de rolagem: a tela ou o painel que passa do monitor encolhe ate caber.
 // Na sede o topo e as abas sao fixos; so o miolo muda de tamanho para ocupar o espaco que sobra.
 // A luta ja nasce do tamanho da janela.
 function caber() {
   const miolo = document.querySelector('#sede.visivel .miolo');
-  if (miolo) {
+  if (miolo && !miolo.matches('.miolo-draft')) {
     const quadro = getComputedStyle(miolo.parentNode);
     const L = miolo.parentNode.clientWidth - parseFloat(quadro.paddingLeft) - parseFloat(quadro.paddingRight);
     const A = miolo.parentNode.clientHeight - parseFloat(quadro.paddingTop) - parseFloat(quadro.paddingBottom);

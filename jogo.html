@@ -398,7 +398,7 @@
   .painel #c-menu, .painel #c-menu:hover { background: #c62f3c; border-color: #ff8a8a; color: #fff; }
 
   .titulo-draft { margin: 0 0 8px; font-size: 22px; color: var(--ouro); }
-  .times-draft { display: grid; grid-template-columns: repeat(4, 280px); justify-content: center; gap: 12px; margin-bottom: 12px; }
+  .times-draft { display: grid; grid-template-columns: repeat(4, minmax(0, 280px)); justify-content: center; gap: 12px; margin-bottom: 12px; }
   .time-draft { background: var(--painel2); border: 2px solid var(--linha); border-radius: 10px; padding: 6px 12px; }
   .time-draft.vez { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro); }
   .time-draft h3 { margin: 0 0 4px; font-size: 15px; }
@@ -407,8 +407,10 @@
   .time-draft p.vazio { color: var(--mudo); }
   .time-draft p em, .time-draft p b { font-style: normal; color: var(--ouro); }
   .time-draft p span { white-space: nowrap; }
-  .cartas-draft { display: grid; grid-template-columns: repeat(10, max-content); justify-content: center; gap: 8px; }
-  #sede .cartas-draft .carta.cromo { --cromo: 130px; }
+  /* draft: 10 cartas por linha ocupando a largura toda; so as cartas rolam, os times ficam no topo */
+  .miolo.miolo-draft { height: 100%; display: flex; flex-direction: column; }
+  .cartas-draft { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-content: start; gap: 8px; padding: 4px 6px 4px 2px; scrollbar-color: #5a4a80 transparent; }
+  #sede .cartas-draft .carta.cromo { --cromo: 100%; width: 100%; box-sizing: border-box; padding: 6px 5px 3px; }
   .cartas-draft .carta button { width: 100%; font-size: 12px; padding: 4px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vaga-draft.fora { opacity: .3; }
 
@@ -459,6 +461,8 @@
   .painel .corpo { overflow: visible; }
   .grade { max-height: none; overflow: visible; }
   .botao.pequeno { min-width: 120px; padding: 3px 10px 4px; }
+  .idiomas { display: flex; gap: 6px; }
+  .idiomas .botao.pequeno { margin: 0; min-width: 104px; }
   .painel-herois { width: min(1060px, 96vw); }
   .painel-herois .corpo { flex-direction: row; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
   .grade { display: grid; grid-template-columns: repeat(5, 84px); gap: 8px; padding: 2px; }
@@ -477,7 +481,13 @@
   .trofeu > div { flex: 1; }
   .trofeu i { display: block; height: 6px; background: #140e18; margin-top: 4px; }
   .trofeu i b { display: block; height: 100%; background: #f0b83c; }
-  .conquista-aviso { position: fixed; right: 12px; bottom: 12px; z-index: 30; display: flex; gap: 12px; align-items: center; text-align: left; pointer-events: none;
+  /* muitas conquistas: o painel rola em vez de encolher */
+  .painel-conquistas { width: min(900px, 96vw); max-height: calc(100vh - 24px); }
+  .painel.painel-conquistas .corpo { overflow-y: auto; min-height: 0; scrollbar-color: #5a4a80 transparent; }
+  .painel-conquistas .lista { grid-template-columns: 1fr 1fr; flex: none; }
+  .painel-conquistas .nivel { align-self: flex-start; margin: 6px 0 0; display: flex; gap: 12px; }
+  .conquista-avisos { position: fixed; right: 12px; bottom: 12px; z-index: 30; display: flex; flex-direction: column-reverse; gap: 8px; max-height: calc(100vh - 24px); overflow: hidden; pointer-events: none; }
+  .conquista-aviso { flex: none; display: flex; gap: 12px; align-items: center; text-align: left; pointer-events: none;
     background: var(--painel); border: 2px solid var(--ouro); border-radius: 10px; box-shadow: 0 0 0 3px var(--tinta); padding: 8px 14px; animation: chegar .4s; }
 </style>
 </head>
@@ -535,7 +545,42 @@ const INGLES = {
   'Arena em perspectiva': 'Perspective arena', 'Velocidade da luta': 'Battle speed', 'Abertura do jogo': 'Intro',
   'Tela cheia': 'Full screen', 'Luta de teste': 'Test battle', 'Assistir': 'Watch', 'Jogo salvo': 'Saved game',
   'Apagar': 'Erase', 'Menu principal': 'Main menu', 'Sair': 'Exit', 'Confirmar': 'Confirm',
-  'Idioma / Language': 'Language',
+  'Idioma': 'Language',
+
+  // ---------- conquistas por dificuldade ----------
+  'Fácil': 'Easy', 'Intermediário': 'Medium', 'Difícil': 'Hard',
+  'Porta de saída': 'Exit door', 'Venda um herói': 'Sell a hero',
+  'Patrocinado': 'Sponsored', 'Assine um patrocínio': 'Sign a sponsorship deal',
+  'Fora da arena': 'Out of the arena', 'Envie um herói a um evento': 'Send a hero to an event',
+  'Pé-de-meia': 'Nest egg', 'Aplique dinheiro no banco': 'Invest money in the bank',
+  'Obras na academia': 'Under construction', 'Melhore a academia uma vez': 'Upgrade the academy once',
+  'Três seguidas': 'Three in a row', 'Vença 3 lutas seguidas': 'Win 3 battles in a row',
+  'Missão cumprida': 'Mission accomplished', 'Complete uma missão': 'Complete a mission',
+  'Bom negócio': 'Good deal', 'Feche um negócio com outro time': 'Close a deal with another team',
+  'Subindo na vida': 'Moving up', 'Suba de liga': 'Get promoted to a higher league',
+  'Casa cheia': 'Full house', 'Tenha 10 heróis no elenco': 'Have 10 heroes on the roster',
+  'Uniforme completo': 'Full uniform', 'Vista um herói com as 4 peças': 'Give one hero all 4 pieces',
+  'Relíquia': 'Relic', 'Tenha um equipamento lendário': 'Own a legendary piece of equipment',
+  'Goleador': 'Goal machine', 'Some 200 abates nas suas lutas': 'Reach 200 takedowns in your battles',
+  'Promessa': 'Rising talent', 'Tenha um herói com overall 30': 'Have a hero with 30 overall',
+  'Veterano da arena': 'Arena veteran', 'Vença 50 lutas': 'Win 50 battles',
+  'Invencível': 'Invincible', 'Vença 10 lutas seguidas': 'Win 10 battles in a row',
+  'Passeio no parque': 'Walk in the park', 'Vença 10 lutas sem perder round': 'Win 10 battles without losing a round',
+  'Rolo compressor': 'Steamroller', 'Some 1000 abates nas suas lutas': 'Reach 1000 takedowns in your battles',
+  'Academia de elite': 'Elite academy', 'Leve a academia ao nível máximo': 'Upgrade the academy to the max level',
+  'Superestrela': 'Superstar', 'Tenha um herói com overall 50': 'Have a hero with 50 overall',
+  'Exército blindado': 'Armored army', 'Equipe os 5 titulares com as 4 peças': 'Give all 5 starters all 4 pieces',
+  'Colecionador': 'Collector', 'Conquiste 5 troféus': 'Earn 5 trophies',
+  'Febre do ouro': 'Gold rush', 'Chegue à Liga Ouro': 'Reach the Gold League',
+  'Fortuna': 'Fortune', 'Junte $20000 no caixa': 'Save $20000 in cash',
+  'Centurião': 'Centurion', 'Vença 100 lutas': 'Win 100 battles',
+  'Imparável': 'Unstoppable', 'Vença 25 lutas seguidas': 'Win 25 battles in a row',
+  'Temporada perfeita': 'Perfect season', 'Vença todas as partidas de uma temporada': 'Win every match of a season',
+  'Magnata': 'Tycoon', 'Junte $100000 no caixa': 'Save $100000 in cash',
+  'Além do humano': 'Beyond human', 'Tenha um herói com overall 80': 'Have a hero with 80 overall',
+  'Brilho eterno': 'Eternal shine', 'Chegue à Liga Diamante': 'Reach the Diamond League',
+  'O topo do mundo': 'Top of the world', 'Chegue à Liga das Lendas': 'Reach the Legends League',
+  'Lenda viva': 'Living legend', 'Seja campeão da Liga das Lendas': 'Win the Legends League',
 
   // ---------- luta ----------
   'Vermelho': 'Red', 'Azul': 'Blue', 'Time A': 'Team A', 'Time B': 'Team B',
@@ -6627,38 +6672,99 @@ const menu = (() => {
   // ---------- conquistas ----------
   const CHAVE_CONQ = 'liga-da-arena-conquistas';
   const conq = Object.assign({ feitas: {}, vitorias: 0, lutas: 0 }, ler(CHAVE_CONQ, {}));
+  // [id, dificuldade, nome, descricao, contador guardado, meta]
   const LISTA = [
-    ['estreia', 'Estreia na areia', 'Jogue a primeira luta', () => [conq.lutas, 1]],
-    ['vitoria', 'Primeiro sangue', 'Vença uma luta', () => [conq.vitorias, 1]],
-    ['cinco', 'Embalado', 'Vença 5 lutas', () => [conq.vitorias, 5]],
-    ['vinte', 'Máquina de vencer', 'Vença 20 lutas', () => [conq.vitorias, 20]],
-    ['varrida', 'Varrida', 'Vença uma luta sem perder nenhum round', () => [conq.varrida ? 1 : 0, 1]],
-    ['olheiro', 'Olheiro', 'Contrate um herói no mercado', () => [conq.contratou ? 1 : 0, 1]],
-    ['ferreiro', 'Bem equipado', 'Compre uma peça de equipamento', () => [conq.comprou ? 1 : 0, 1]],
-    ['cofre', 'Cofre cheio', 'Junte $5000 no caixa', () => [conq.caixa || 0, 5000]],
-    ['temporada', 'Sobrevivente', 'Termine uma temporada', () => [conq.terminou ? 1 : 0, 1]],
-    ['campeao', 'Campeão da Liga', 'Termine uma temporada em 1º lugar', () => [conq.titulo ? 1 : 0, 1]],
+    ['estreia', 'f', 'Estreia na areia', 'Jogue a primeira luta', 'lutas', 1],
+    ['vitoria', 'f', 'Primeiro sangue', 'Vença uma luta', 'vitorias', 1],
+    ['olheiro', 'f', 'Olheiro', 'Contrate um herói no mercado', 'contratou', 1],
+    ['ferreiro', 'f', 'Bem equipado', 'Compre uma peça de equipamento', 'comprou', 1],
+    ['venda', 'f', 'Porta de saída', 'Venda um herói', 'vendeu', 1],
+    ['patrocinio', 'f', 'Patrocinado', 'Assine um patrocínio', 'patrocinio', 1],
+    ['evento', 'f', 'Fora da arena', 'Envie um herói a um evento', 'evento', 1],
+    ['banco', 'f', 'Pé-de-meia', 'Aplique dinheiro no banco', 'aplicou', 1],
+    ['obras', 'f', 'Obras na academia', 'Melhore a academia uma vez', 'academia', 1],
+    ['cinco', 'm', 'Embalado', 'Vença 5 lutas', 'vitorias', 5],
+    ['varrida', 'm', 'Varrida', 'Vença uma luta sem perder nenhum round', 'varrida', 1],
+    ['temporada', 'm', 'Sobrevivente', 'Termine uma temporada', 'terminou', 1],
+    ['campeao', 'm', 'Campeão da Liga', 'Termine uma temporada em 1º lugar', 'titulo', 1],
+    ['cofre', 'm', 'Cofre cheio', 'Junte $5000 no caixa', 'caixa', 5000],
+    ['trinca', 'm', 'Três seguidas', 'Vença 3 lutas seguidas', 'recorde', 3],
+    ['missao', 'm', 'Missão cumprida', 'Complete uma missão', 'missao', 1],
+    ['troca', 'm', 'Bom negócio', 'Feche um negócio com outro time', 'trocou', 1],
+    ['acesso', 'm', 'Subindo na vida', 'Suba de liga', 'liga', 1],
+    ['elenco', 'm', 'Casa cheia', 'Tenha 10 heróis no elenco', 'elenco', 10],
+    ['uniforme', 'm', 'Uniforme completo', 'Vista um herói com as 4 peças', 'pecas', 4],
+    ['reliquia', 'm', 'Relíquia', 'Tenha um equipamento lendário', 'lendario', 1],
+    ['goleador', 'm', 'Goleador', 'Some 200 abates nas suas lutas', 'abates', 200],
+    ['promessa', 'm', 'Promessa', 'Tenha um herói com overall 30', 'overall', 30],
+    ['vinte', 'd', 'Máquina de vencer', 'Vença 20 lutas', 'vitorias', 20],
+    ['cinquenta', 'd', 'Veterano da arena', 'Vença 50 lutas', 'vitorias', 50],
+    ['invicto', 'd', 'Invencível', 'Vença 10 lutas seguidas', 'recorde', 10],
+    ['passeio', 'd', 'Passeio no parque', 'Vença 10 lutas sem perder round', 'varridas', 10],
+    ['massacre', 'd', 'Rolo compressor', 'Some 1000 abates nas suas lutas', 'abates', 1000],
+    ['elite', 'd', 'Academia de elite', 'Leve a academia ao nível máximo', 'academia', 3],
+    ['estrela', 'd', 'Superestrela', 'Tenha um herói com overall 50', 'overall', 50],
+    ['armadura', 'd', 'Exército blindado', 'Equipe os 5 titulares com as 4 peças', 'blindados', 5],
+    ['estante', 'd', 'Colecionador', 'Conquiste 5 troféus', 'trofeus', 5],
+    ['ouro', 'd', 'Febre do ouro', 'Chegue à Liga Ouro', 'liga', 4],
+    ['fortuna', 'd', 'Fortuna', 'Junte $20000 no caixa', 'caixa', 20000],
+    ['centuriao', 'l', 'Centurião', 'Vença 100 lutas', 'vitorias', 100],
+    ['imparavel', 'l', 'Imparável', 'Vença 25 lutas seguidas', 'recorde', 25],
+    ['perfeita', 'l', 'Temporada perfeita', 'Vença todas as partidas de uma temporada', 'perfeita', 1],
+    ['magnata', 'l', 'Magnata', 'Junte $100000 no caixa', 'caixa', 100000],
+    ['sobrehumano', 'l', 'Além do humano', 'Tenha um herói com overall 80', 'overall', 80],
+    ['diamante', 'l', 'Brilho eterno', 'Chegue à Liga Diamante', 'liga', 7],
+    ['topo', 'l', 'O topo do mundo', 'Chegue à Liga das Lendas', 'liga', 10],
+    ['lenda', 'l', 'Lenda viva', 'Seja campeão da Liga das Lendas', 'lendas', 1],
   ];
-  function avisar(titulo) {
-    const a = document.body.appendChild(document.createElement('div'));
+  const NIVEIS = [['f', 'Fácil', '#8fe07a'], ['m', 'Intermediário', '#7cc4ff'], ['d', 'Difícil', '#ff9a5a'], ['l', 'Lendário', '#d99aff']];
+  function avisar(titulo) { // varias de uma vez ficam empilhadas
+    const pilha = document.querySelector('.conquista-avisos') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'conquista-avisos' }));
+    const a = pilha.appendChild(document.createElement('div'));
     a.className = 'conquista-aviso';
     a.innerHTML = `${icone('taca')}<div>${T('Conquista', 1.5, '#ffd873')}<br>${T(titulo, 2)}</div>`;
     som.tocar('moeda');
     setTimeout(() => a.remove(), 3600);
   }
+  const contar = chave => Number(conq[chave]) || 0;
+  const maximo = (chave, valor) => { conq[chave] = Math.max(contar(chave), Number(valor) || 0); };
+  // o que da para ver no jogo salvo; guarda o maior valor ja alcancado
+  function olharJogo(e) {
+    const elenco = e.elenco || [], pecas = l => Object.keys(l.equip || {}).length;
+    const itens = [...(e.itens || []), ...elenco.flatMap(l => Object.values(l.equip || {}))];
+    maximo('caixa', e.dinheiro);
+    maximo('liga', LIGAS.indexOf(e.liga));
+    maximo('academia', nivelAcademia(e));
+    maximo('elenco', elenco.length);
+    elenco.forEach(l => { maximo('overall', geral(l)); maximo('pecas', pecas(l)); });
+    maximo('blindados', elenco.filter(l => (e.titulares || []).includes(l.id) && pecas(l) === 4).length);
+    maximo('lendario', itens.some(i => i.raridade === 'lendario'));
+    maximo('patrocinio', !!e.fin?.patro);
+    maximo('evento', !!e.fin?.eventos?.length);
+    maximo('aplicou', !!e.fin?.aplicacoes?.length);
+    maximo('missao', Object.values(e.fin?.missoes || {}).some(s => s.feito));
+    maximo('trofeus', Object.values(e.trofeus || {}).reduce((a, b) => a + b, 0));
+    maximo('lendas', !!e.trofeus?.[`${LIGAS.length - 1}-0`]);
+    if (e.historico) { conq.terminou = true; if (e.historico.posicao === 1) conq.titulo = true; }
+    if (e.temporada > 1) conq.terminou = true;
+    const meu = e.times?.[0];
+    if (e.jogos?.length && e.rodada >= e.jogos.length && meu.v === e.jogos.length) conq.perfeita = true;
+  }
   // confere o jogo salvo e os contadores; o que ficou pronto e marcado e avisado
   function conferir(estado) {
-    if (estado) {
-      conq.caixa = Math.max(conq.caixa || 0, estado.dinheiro);
-      if (estado.historico) { conq.terminou = true; if (estado.historico.posicao === 1) conq.titulo = true; }
-      if (estado.temporada > 1) conq.terminou = true;
-    }
-    for (const [id, nome, , meta] of LISTA) { const [v, m] = meta(); if (v >= m && !conq.feitas[id]) { conq.feitas[id] = Date.now(); avisar(nome); } }
+    if (estado) olharJogo(estado);
+    for (const [id, , nome, , chave, meta] of LISTA) if (contar(chave) >= meta && !conq.feitas[id]) { conq.feitas[id] = Date.now(); avisar(nome); }
     gravar(CHAVE_CONQ, conq);
   }
   function fimDeLuta(r, estado) {
     conq.lutas++;
-    if (r.ganhou) { conq.vitorias++; if (Math.min(...r.rounds) === 0) conq.varrida = true; }
+    conq.abates = contar('abates') + r.abates[0];
+    conq.seguidas = r.ganhou ? contar('seguidas') + 1 : 0;
+    maximo('recorde', conq.seguidas);
+    if (r.ganhou) {
+      conq.vitorias++;
+      if (Math.min(...r.rounds) === 0) { conq.varrida = true; conq.varridas = contar('varridas') + 1; }
+    }
     conferir(estado);
   }
   function feito(chave, estado) { conq[chave] = true; conferir(estado); }
@@ -7037,23 +7143,29 @@ const menu = (() => {
   }, 1000 / 60);
 
   function painelConquistas() {
-    const feitas = LISTA.filter(([id]) => conq.feitas[id]).length;
-    abrirPainel('conquistas', 'Conquistas', `<p>${T(`${feitas} de ${LISTA.length} desbloqueadas`, 2, '#a8c8ff')}</p><div class="lista">${LISTA.map(([id, nome, desc, meta]) => {
-      const [v, m] = meta(), ok = !!conq.feitas[id];
+    const item = ([id, , nome, desc, chave, meta]) => {
+      const ok = !!conq.feitas[id], v = ok ? meta : contar(chave);
       return `<div class="trofeu${ok ? ' feito' : ''}">${icone(ok ? 'taca' : 'cadeado', ok ? '#ffd873' : '#8a8090')}
-        <div>${T(nome, 2, ok ? '#ffd873' : '#d8d0e0')}<span>${desc}</span><i><b style="width:${Math.min(100, v / m * 100)}%"></b></i></div></div>`;
-    }).join('')}</div>`);
+        <div>${T(nome, 2, ok ? '#ffd873' : '#d8d0e0')}<span>${desc}</span><i><b style="width:${Math.min(100, v / meta * 100)}%"></b></i></div></div>`;
+    };
+    const feitas = lista => lista.filter(([id]) => conq.feitas[id]).length;
+    abrirPainel('conquistas', 'Conquistas', `<p>${T(`${feitas(LISTA)} de ${LISTA.length} desbloqueadas`, 2, '#a8c8ff')}</p>${NIVEIS.map(([n, nome, cor]) => {
+      const grupo = LISTA.filter(c => c[1] === n);
+      return `<h3 class="nivel">${T(nome, 2, cor)} ${T(`${feitas(grupo)}/${grupo.length}`, 2, cor)}</h3><div class="lista">${grupo.map(item).join('')}</div>`;
+    }).join('')}`);
   }
 
   function painelConfig() {
     const salvo = carregar(), noMenu = raiz.classList.contains('visivel'); // teste e apagar so no menu
     const deslizar = (k, nome) => `<label class="linha">${T(nome)}<input type="range" min="0" max="100" data-som="${k}" value="${Math.round(som.ajustes[k] * 100)}"></label>`;
     const chave = (id, nome, valor) => `<div class="linha">${T(nome)}<button class="botao pequeno" id="${id}">${T(valor)}</button></div>`;
-    const p = abrirPainel('config', 'Configurações', deslizar('efeitos', 'Efeitos') + deslizar('musica', 'Música') +
+    // os dois idiomas lado a lado; o atual fica marcado. Na luta nao, porque trocar recarrega o jogo
+    const idiomas = `<div class="linha">${T('Idioma')}<span class="idiomas">${[['pt', 'Português'], ['en', 'English']].map(([k, nome]) =>
+      `<button class="botao pequeno${Idioma.atual === k ? ' ativo' : ''}" data-idioma="${k}">${T(nome, 2, Idioma.atual === k ? '#2a1600' : undefined)}</button>`).join('')}</span></div>`;
+    const p = abrirPainel('config', 'Configurações', (luta ? '' : idiomas) + deslizar('efeitos', 'Efeitos') + deslizar('musica', 'Música') +
       chave('c-tremor', 'Tremor da tela', semTremor ? 'Não' : 'Sim') +
       chave('c-vista', 'Arena em perspectiva', perspectiva ? 'Sim' : 'Não') +
       chave('c-vel', 'Velocidade da luta', opcoes.velocidade + 'x') +
-      (luta ? '' : chave('c-idioma', 'Idioma / Language', Idioma.atual === 'en' ? 'English' : 'Português')) +
       chave('c-abertura', 'Abertura do jogo', opcoes.abertura ? 'Sim' : 'Não') +
       chave('c-cheia', 'Tela cheia', document.fullscreenElement ? 'Sim' : 'Não') +
       (noMenu ? chave('c-teste', 'Luta de teste', 'Assistir') : '') +
@@ -7064,7 +7176,7 @@ const menu = (() => {
     ligar('c-tremor', () => { botaoTremor.onclick(); painelConfig(); });
     ligar('c-vista', () => { botaoVista.onclick(); painelConfig(); });
     ligar('c-vel', () => { opcoes.velocidade = { 1: 2, 2: 4, 4: 1 }[opcoes.velocidade]; gravar(CHAVE_MENU, opcoes); aplicarVelocidade(); painelConfig(); });
-    ligar('c-idioma', () => Idioma.trocar(Idioma.atual === 'en' ? 'pt' : 'en'));
+    p.querySelectorAll('[data-idioma]').forEach(b => { b.onclick = () => { if (b.dataset.idioma !== Idioma.atual) Idioma.trocar(b.dataset.idioma); }; });
     ligar('c-abertura', () => { opcoes.abertura = !opcoes.abertura; gravar(CHAVE_MENU, opcoes); painelConfig(); });
     ligar('c-cheia', () => { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); Promise.resolve(r).catch(() => {}).finally(() => painel === 'config' && painelConfig()); });
     ligar('c-menu', () => { fechar(); telaInicio(); });
@@ -7519,11 +7631,13 @@ function telaDraft() {
     : `<div class="vaga-draft fora">${carta(l, `<button disabled>${limpo(jogo.times[dono(l)].nome)}</button>`, false, true)}</div>`).join('');
   const times = d.ordem.map(t => `<div class="time-draft${t === vez ? ' vez' : ''}${t === 0 ? ' meu' : ''}"><h3>${limpo(jogo.times[t].nome)}</h3>
     ${Array.from({ length: TITULARES }, (_, i) => d.picks[t][i] ? `<p><span><em>${PAPEL[d.picks[t][i].classe]}</em> · ${FUNCOES[d.picks[t][i].classe]}</span> <b>${geral(d.picks[t][i])}</b></p>` : '<p class="vazio">–</p>').join('')}</div>`).join('');
+  const rolagem = document.querySelector('.cartas-draft')?.scrollTop || 0; // a tela e refeita a cada escolha
   $('sede').innerHTML = `<header class="topo-sede">${topoTime()}<span class="ouro">$${jogo.dinheiro}</span><button class="engrenagem-topo" data-config="1" title="Configurações" aria-label="Configurações">${menu.icone('engrenagem')}</button></header>
-    <main class="quadro"><div class="miolo"><h2 class="titulo-draft">Draft · escolha ${d.vez + 1} de ${jogo.times.length * TITULARES} · ${minha ? 'sua vez' : `vez de ${limpo(jogo.times[vez].nome)}`}</h2>
+    <main class="quadro"><div class="miolo miolo-draft"><h2 class="titulo-draft">Draft · escolha ${d.vez + 1} de ${jogo.times.length * TITULARES} · ${minha ? 'sua vez' : `vez de ${limpo(jogo.times[vez].nome)}`}</h2>
     <div class="times-draft">${times}</div><div class="cartas-draft">${cartas}</div></div></main>`;
   mostrar('sede');
   caber();
+  document.querySelector('.cartas-draft').scrollTop = rolagem;
   clearTimeout(relogioDraft);
   const este = jogo;
   if (!minha) relogioDraft = setTimeout(() => {
@@ -7540,6 +7654,7 @@ function escolher(id) {
 
 function telaSede() {
   if (jogo.draft) return telaDraft();
+  menu.conferir(jogo); // toda mudanca redesenha a sede: e aqui que as conquistas sao vistas
   const posicao = classificacao(jogo).findIndex(t => t.i === 0) + 1;
   const conteudo = { jogo: abaJogo, tabela: abaTabela, elenco: abaElenco, treino: abaTreino, financas: abaFinancas, mercado: abaMercado, trofeus: abaTrofeus }[aba]();
   $('sede').innerHTML = `<header class="topo-sede">${topoTime()}<span>${posicao}º lugar</span><span class="ouro">$${jogo.dinheiro}</span><button class="engrenagem-topo" data-config="1" title="Configurações" aria-label="Configurações">${menu.icone('engrenagem')}</button></header>
@@ -7614,10 +7729,13 @@ $('sede').onclick = e => {
     case 'simular': return lutar(false);
     case 'temporada': proximaTemporada(jogo); break;
     case 'contratar': recado = contratar(jogo, id) || (menu.feito('contratou', jogo), ''); break;
-    case 'vender': recado = vender(jogo, id) || 'Vendido.'; break;
+    case 'vender': recado = vender(jogo, id) || (menu.feito('vendeu', jogo), 'Vendido.'); break;
     case 'foco': case 'intensidade': jogo.elenco.find(l => l.id === id)[b.dataset.acao] = b.dataset.valor; break;
-    case 'propor': recado = propor(jogo, id, +b.dataset.valor, trocaCom); if (jogo.elenco.some(l => l.id === id)) alvo = null; break;
-    case 'aceitar': recado = negociar(jogo, jogo.propostas.find(p => p.id === id)) || 'Negócio fechado.'; break;
+    case 'propor': recado = propor(jogo, id, +b.dataset.valor, trocaCom); if (jogo.elenco.some(l => l.id === id)) { alvo = null; menu.feito('trocou', jogo); } break;
+    case 'aceitar': {
+      const troca = jogo.propostas.find(p => p.id === id);
+      recado = negociar(jogo, troca) || (menu.feito('trocou', jogo), 'Negócio fechado.'); break;
+    }
     case 'recusar': recado = recusar(jogo, id); break;
     case 'comprar': recado = comprar(jogo, id) || (menu.feito('comprou', jogo), ''); break;
     case 'vender-item': recado = venderItem(jogo, id) || 'Item vendido.'; break;
@@ -7651,12 +7769,12 @@ addEventListener('keydown', e => {
 
 telaInicio();
 
-// Nenhuma tela tem barra de rolagem: a tela ou o painel que passa do monitor encolhe ate caber.
+// Fora as cartas do draft, nenhuma tela tem barra de rolagem: a tela ou o painel que passa do monitor encolhe ate caber.
 // Na sede o topo e as abas sao fixos; so o miolo muda de tamanho para ocupar o espaco que sobra.
 // A luta ja nasce do tamanho da janela.
 function caber() {
   const miolo = document.querySelector('#sede.visivel .miolo');
-  if (miolo) {
+  if (miolo && !miolo.matches('.miolo-draft')) {
     const quadro = getComputedStyle(miolo.parentNode);
     const L = miolo.parentNode.clientWidth - parseFloat(quadro.paddingLeft) - parseFloat(quadro.paddingRight);
     const A = miolo.parentNode.clientHeight - parseFloat(quadro.paddingTop) - parseFloat(quadro.paddingBottom);

@@ -398,7 +398,7 @@
   .painel #c-menu, .painel #c-menu:hover { background: #c62f3c; border-color: #ff8a8a; color: #fff; }
 
   .titulo-draft { margin: 0 0 8px; font-size: 22px; color: var(--ouro); }
-  .times-draft { display: grid; grid-template-columns: repeat(4, 280px); justify-content: center; gap: 12px; margin-bottom: 12px; }
+  .times-draft { display: grid; grid-template-columns: repeat(4, minmax(0, 280px)); justify-content: center; gap: 12px; margin-bottom: 12px; }
   .time-draft { background: var(--painel2); border: 2px solid var(--linha); border-radius: 10px; padding: 6px 12px; }
   .time-draft.vez { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro); }
   .time-draft h3 { margin: 0 0 4px; font-size: 15px; }
@@ -407,8 +407,10 @@
   .time-draft p.vazio { color: var(--mudo); }
   .time-draft p em, .time-draft p b { font-style: normal; color: var(--ouro); }
   .time-draft p span { white-space: nowrap; }
-  .cartas-draft { display: grid; grid-template-columns: repeat(10, max-content); justify-content: center; gap: 8px; }
-  #sede .cartas-draft .carta.cromo { --cromo: 130px; }
+  /* draft: 10 cartas por linha ocupando a largura toda; so as cartas rolam, os times ficam no topo */
+  .miolo.miolo-draft { height: 100%; display: flex; flex-direction: column; }
+  .cartas-draft { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-content: start; gap: 8px; padding: 4px 6px 4px 2px; scrollbar-color: #5a4a80 transparent; }
+  #sede .cartas-draft .carta.cromo { --cromo: 100%; width: 100%; box-sizing: border-box; padding: 6px 5px 3px; }
   .cartas-draft .carta button { width: 100%; font-size: 12px; padding: 4px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vaga-draft.fora { opacity: .3; }
 
@@ -459,6 +461,8 @@
   .painel .corpo { overflow: visible; }
   .grade { max-height: none; overflow: visible; }
   .botao.pequeno { min-width: 120px; padding: 3px 10px 4px; }
+  .idiomas { display: flex; gap: 6px; }
+  .idiomas .botao.pequeno { margin: 0; min-width: 104px; }
   .painel-herois { width: min(1060px, 96vw); }
   .painel-herois .corpo { flex-direction: row; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
   .grade { display: grid; grid-template-columns: repeat(5, 84px); gap: 8px; padding: 2px; }
@@ -477,7 +481,13 @@
   .trofeu > div { flex: 1; }
   .trofeu i { display: block; height: 6px; background: #140e18; margin-top: 4px; }
   .trofeu i b { display: block; height: 100%; background: #f0b83c; }
-  .conquista-aviso { position: fixed; right: 12px; bottom: 12px; z-index: 30; display: flex; gap: 12px; align-items: center; text-align: left; pointer-events: none;
+  /* muitas conquistas: o painel rola em vez de encolher */
+  .painel-conquistas { width: min(900px, 96vw); max-height: calc(100vh - 24px); }
+  .painel.painel-conquistas .corpo { overflow-y: auto; min-height: 0; scrollbar-color: #5a4a80 transparent; }
+  .painel-conquistas .lista { grid-template-columns: 1fr 1fr; flex: none; }
+  .painel-conquistas .nivel { align-self: flex-start; margin: 6px 0 0; display: flex; gap: 12px; }
+  .conquista-avisos { position: fixed; right: 12px; bottom: 12px; z-index: 30; display: flex; flex-direction: column-reverse; gap: 8px; max-height: calc(100vh - 24px); overflow: hidden; pointer-events: none; }
+  .conquista-aviso { flex: none; display: flex; gap: 12px; align-items: center; text-align: left; pointer-events: none;
     background: var(--painel); border: 2px solid var(--ouro); border-radius: 10px; box-shadow: 0 0 0 3px var(--tinta); padding: 8px 14px; animation: chegar .4s; }
 </style>
 </head>
