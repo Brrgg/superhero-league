@@ -7,14 +7,12 @@ from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
-antes = os.getcwd()
-import clones as c  # noqa: E402  (muda para a pasta do projeto)
+import clones as c  # noqa: E402
 from colmeia import colmeia  # noqa: E402
 from sol import sol  # noqa: E402
 from nox import nox  # noqa: E402
 from lobo import lobo  # noqa: E402
 from titereiro import mestre  # noqa: E402
-os.chdir(antes)
 
 IDS = ["zenite", "baluarte", "vulto", "prisma", "colosso", "abissal", "bigorna",
        "aurora", "estalo", "geada", "brasa", "cerne", "mariposa", "rebite", "zeus", "nebula", "yara", "colmeia", "sol", "nox", "gepeto", "kyrion", "murion", "moon"]

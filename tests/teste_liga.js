@@ -1,5 +1,6 @@
 // Joga temporadas inteiras sem tela, com a mesma simulacao da arena.
 const fs = require('fs'), assert = require('assert');
+process.chdir(require('path').join(__dirname, '../src'));
 const src = fs.readFileSync('sim.js', 'utf8') + fs.readFileSync('liga.js', 'utf8').replace(/if \(typeof module[\s\S]*$/, '');
 new Function('assert', 'module', src.replace(/if \(typeof module[\s\S]*?;\n(?=\/\/ Regras da liga)/, '') + `
 function partida(times, semente) {
@@ -45,7 +46,7 @@ console.log('liga ok');
 `)(assert, undefined);
 
 { // draft: 4 times, 5 herois cada, sem repetir, serpente; depois a liga de turno e returno
-  const L = require('./liga.js');
+  const L = require('../src/liga.js');
   const e = L.novoDraft('Atenas', 'Técnico', 7);
   const quem = [];
   while (e.draft) { quem.push(L.quemEscolhe(e)); if (L.escolherNoDraft(e, L.escolhaDoRival(e))) throw new Error('draft travou'); }
@@ -79,7 +80,7 @@ console.log('liga ok');
 }
 
 { // financas: o que vem de fora nunca passa do que as partidas pagam, mesmo perdendo todas
-  const L = require('./liga.js'), assert = require('assert');
+  const L = require('../src/liga.js'), assert = require('assert');
   for (const [placar, anos] of [[[2, 0], 1], [[0, 2], 1], [[2, 0], 2]]) {
     const e = L.novoDraft('A', 'B', 11);
     while (e.draft) L.escolherNoDraft(e, L.escolhaDoRival(e));
@@ -104,7 +105,7 @@ console.log('liga ok');
 }
 
 { // estante: cada temporada no podio soma um trofeu da liga disputada
-  const L = require('./liga.js'), assert = require('assert');
+  const L = require('../src/liga.js'), assert = require('assert');
   const e = L.novoDraft('A', 'B', 3);
   while (e.draft) L.escolherNoDraft(e, L.escolhaDoRival(e));
   const ano = () => { while (e.rodada < e.jogos.length) L.fecharRodada(e, [2, 0], [20, 10]); };
@@ -115,7 +116,7 @@ console.log('liga ok');
 }
 
 { // janela de transferencias: abre no comeco e no meio; fora dela nao ha negocio
-  const L = require('./liga.js');
+  const L = require('../src/liga.js');
   const e = L.novoDraft('Atenas', 'Técnico', 11);
   while (e.draft) L.escolherNoDraft(e, L.escolhaDoRival(e));
   if (!L.janelaAtual(e)) throw new Error('janela devia abrir no comeco');

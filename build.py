@@ -1,6 +1,18 @@
-"""Gera os sprites e monta o arena.html em um arquivo unico."""
+"""Builds jogo.html: draws every sprite with the scripts in art/ and packs them with the code in src/.
+
+Intermediate images are written to build/.
+"""
 import base64
 import json
+import os
+import sys
+
+RAIZ = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(RAIZ, "src")
+sys.path.insert(0, os.path.join(RAIZ, "art"))
+os.makedirs(os.path.join(RAIZ, "build"), exist_ok=True)
+os.chdir(os.path.join(RAIZ, "build"))
+
 import cromos
 import trofeus
 import fonte
@@ -8,13 +20,19 @@ import icones
 import icones_itens
 import sprites
 
+
+def codigo(nome):
+    with open(os.path.join(SRC, nome), encoding="utf-8") as arquivo:
+        return arquivo.read()
+
+
 meta = sprites.gerar()
 ordem_icones = icones.gerar()
-html = open("modelo_jogo.html", encoding="utf-8").read()
+html = codigo("template.html")
 for marca, arq in (("/*SOM*/", "som.js"), ("/*LIGA*/", "liga.js"), ("/*JOGO*/", "jogo.js"), ("/*MENU*/", "menu.js")):
-    html = html.replace(marca, open(arq, encoding="utf-8").read())
-html = html.replace("/*EFEITOS*/", open("efeitos.js", encoding="utf-8").read() + open("mortes.js", encoding="utf-8").read())
-html = html.replace("/*SIM*/", open("sim.js", encoding="utf-8").read())
+    html = html.replace(marca, codigo(arq))
+html = html.replace("/*EFEITOS*/", codigo("efeitos.js") + codigo("mortes.js"))
+html = html.replace("/*SIM*/", codigo("sim.js"))
 
 
 def paginar():
@@ -69,5 +87,5 @@ html = html.replace("/*TROFEUS*/", "data:image/png;base64," + base64.b64encode(o
 html = html.replace("/*CROMOS*/", "data:image/png;base64," + base64.b64encode(open("cromos.png", "rb").read()).decode())
 html = html.replace("/*LINHAS_ICONES*/", str(100 * len(ordem_icones)))
 html = html.replace("/*FONTE*/", fonte.css())
-open("jogo.html", "w", encoding="utf-8").write(html)
+open(os.path.join(RAIZ, "jogo.html"), "w", encoding="utf-8").write(html)
 print("jogo.html pronto")

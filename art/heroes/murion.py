@@ -5,8 +5,8 @@ import random
 
 from PIL import Image, ImageDraw
 
-RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'murion')
-ORIG = Image.open(os.path.join(RAIZ, 'pixels.png')).convert('RGBA')
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets')
+ORIG = Image.open(os.path.join(RAIZ, 'murion_pixels.png')).convert('RGBA')
 # linhas e colunas repetidas: aumenta o boneco sem engrossar braco, perna ou cabeca
 LINHAS, COLUNAS = [15, 21, 25, 30, 33, 38, 41], [9, 15, 29, 36]
 

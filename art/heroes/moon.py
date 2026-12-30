@@ -4,8 +4,8 @@ import os
 
 from PIL import Image, ImageDraw
 
-RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'moon')
-ORIG = Image.open(os.path.join(RAIZ, 'pixels.png')).convert('RGBA')
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets')
+ORIG = Image.open(os.path.join(RAIZ, 'moon_pixels.png')).convert('RGBA')
 LARG, ALT = 112, 84
 PE_X, PE_Y = 40, 76
 MEIO = 17                      # coluna do centro do corpo no desenho

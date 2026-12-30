@@ -1,6 +1,8 @@
 """Curandeira e tanque: corpos extraidos da referencia, com cabeca, cores e armas novas."""
 import math
 from PIL import Image, ImageDraw
+import os
+
 import animar_base as a
 import mover_base as m
 
@@ -16,7 +18,7 @@ def mapa(cor, tabela):
 
 
 def corpo_curandeira():
-    s = Image.open("base_mulher.png").convert("RGBA")
+    s = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "base_mulher.png")).convert("RGBA")
     c = Image.new("RGBA", (16, 24), (0, 0, 0, 0))
     roupa = [((84, 24, 6), a.CASACO_S), ((132, 60, 64), a.CASACO), ((126, 126, 126), a.CAMISA),
              ((168, 168, 168), a.CAMISA), ((174, 108, 56), (214, 156, 118)), ((198, 150, 132), (232, 188, 150)),
@@ -39,7 +41,7 @@ def corpo_curandeira():
 
 
 def corpo_tanque():
-    s = Image.open("base_soldado.png").convert("RGBA")
+    s = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "base_soldado.png")).convert("RGBA")
     c = Image.new("RGBA", (16, 28), (0, 0, 0, 0))
     armadura = [((22, 22, 22), ACO_S), ((52, 52, 52), (92, 112, 134)), ((126, 126, 126), ACO),
                 ((168, 168, 168), ACO_L), ((214, 100, 96), ACO_S), ((248, 186, 136), ACO)]

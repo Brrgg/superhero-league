@@ -831,4 +831,4 @@ if __name__ == "__main__":
     for n in range(len(ORDEM)):
         x, y = (n % 4) * (LADO * 3 + 8) + 8, (n // 4) * (LADO + 4) + 4
         vista.alpha_composite(folha.crop((0, n * LADO, LADO * 3, (n + 1) * LADO)), (x, y))
-    vista.resize((vista.width * 4, vista.height * 4), Image.NEAREST).save("herois/big.png")
+    vista.resize((vista.width * 4, vista.height * 4), Image.NEAREST).save("big.png")

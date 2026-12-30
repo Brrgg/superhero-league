@@ -1,5 +1,6 @@
 """Anima a base (base_variante.png): mira, 2 tiros, recarga e arma no ombro."""
 import math
+import os
 from PIL import Image, ImageDraw
 
 W, H, ESCALA = 96, 76, 8
@@ -14,7 +15,7 @@ CONTORNO = (20, 16, 18)
 VERMELHO, LATAO = (196, 52, 40), (226, 180, 60)
 FOGO, FOGO_L, FUMACA = (240, 140, 40), (255, 232, 140), (148, 144, 136)
 
-base = Image.open("base_variante.png").convert("RGBA")
+base = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "base_variante.png")).convert("RGBA")
 
 
 def montar_corpo():

@@ -1,5 +1,6 @@
 // Cada passiva faz o que a descricao diz.
 const fs = require('fs'), assert = require('assert');
+process.chdir(require('path').join(__dirname, '../src'));
 const tira = arq => fs.readFileSync(arq, 'utf8').replace(/\r?\nif \(typeof module[\s\S]*$/, '\n');
 new Function('assert', tira('sim.js') + `
 const nova = (t = [['baluarte', 'colosso', 'vulto', 'estalo', 'rebite'], ['abissal', 'cerne', 'prisma', 'geada', 'brasa']]) => criarRodada(1, t);

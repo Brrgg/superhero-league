@@ -304,8 +304,9 @@ def animacoes(classe):
 
 def gerar():
     """O atirador (com troca de cor por time) e os herois (mesmas cores nos dois times)."""
+    import os
     import sys
-    sys.path.insert(0, "herois")
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "heroes"))
     import animar
 
     import fluido

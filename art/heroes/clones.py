@@ -13,8 +13,8 @@ import sys
 from PIL import Image, ImageDraw
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-os.chdir(os.path.dirname(AQUI))
-sys.path.insert(0, os.getcwd())
+
+sys.path.insert(0, os.path.dirname(AQUI))
 with contextlib.redirect_stdout(io.StringIO()):
     import sprites  # noqa: E402
 a, m = sprites.a, sprites.m
