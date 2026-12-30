@@ -508,6 +508,7 @@
 <aside class="lateral" id="lado1"></aside>
 </section>
 <section class="tela" id="resultado"></section>
+<script>/*IDIOMA*/</script>
 <script>/*SIM*/</script>
 <script>/*SOM*/</script>
 <script>/*LIGA*/</script>
@@ -1602,7 +1603,7 @@ function desenharCena() {
       continue;
     }
     if (e.tipo === 'boom') continue;
-    g.fillStyle = e.tipo === 'cura' ? '#1f6b32' : e.tipo === 'esquiva' ? '#2a5a8a' : e.de === 'dot' ? '#b4540c' : '#6b1f18'; g.fillText(e.valor, e.x, e.y - 20 - (0.5 - e.t) * 24);
+    g.fillStyle = e.tipo === 'cura' ? '#1f6b32' : e.tipo === 'esquiva' ? '#2a5a8a' : e.de === 'dot' ? '#b4540c' : '#6b1f18'; g.fillText(tr(e.valor), e.x, e.y - 20 - (0.5 - e.t) * 24);
   }
   g.restore();
   g.textAlign = 'left';
@@ -2410,6 +2411,13 @@ for (const b of document.querySelectorAll('.vel')) b.onclick = () => {
   document.querySelectorAll('.vel').forEach(o => o.classList.toggle('ativo', o === b));
 };
 requestAnimationFrame(quadro);
+</script>
+<script>
+if (Idioma.atual === 'en') { // nomes de herois e descricoes dos golpes
+  Object.assign(FUNCOES, HEROIS_EN);
+  Object.assign(GOLPES, GOLPES_EN);
+}
+Idioma.ligar();
 </script>
 <script>/*MENU*/</script>
 <script>/*JOGO*/</script>

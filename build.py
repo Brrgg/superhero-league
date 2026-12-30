@@ -33,6 +33,7 @@ for marca, arq in (("/*SOM*/", "som.js"), ("/*LIGA*/", "liga.js"), ("/*JOGO*/", 
     html = html.replace(marca, codigo(arq))
 html = html.replace("/*EFEITOS*/", codigo("efeitos.js") + codigo("mortes.js"))
 html = html.replace("/*SIM*/", codigo("sim.js"))
+html = html.replace("/*IDIOMA*/", codigo("idioma.js"))
 
 
 def paginar():

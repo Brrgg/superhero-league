@@ -1,12 +1,12 @@
-# Liga dos Super-Heróis (Superhero League)
+# Superhero League (Liga dos Super-Heróis)
 
-> **This is a hobby project, made with AI.** The game was built with [Claude Code](https://claude.com/claude-code): I direct, test and decide; Claude writes the code and draws the pixel art through scripts. It is a personal project for fun and learning, not a commercial product, so expect rough edges and unfinished balancing.
+> **Disclaimer: this is a hobby project, made with AI.** The game was built with [Claude Code](https://claude.com/claude-code): I direct, test and decide; Claude writes the code and draws the pixel art through scripts. It is a personal project for fun and learning, not a commercial product, so expect rough edges and unfinished balancing.
 
 Run a superhero academy in pixel art. Draft your team, sign, train and equip your heroes, then watch AI-controlled 5v5 battles with unique powers and special moves. Climb 11 leagues to the top. An HTML game that runs right in your browser.
 
 ![Main menu](docs/screenshots/menu.png)
 
-**The game interface is in Portuguese.**
+**The game is available in English and Portuguese.** It follows your browser language on first run, and you can switch at any time in Settings (outside battles).
 
 ## Contents
 
@@ -65,54 +65,54 @@ Between matches you can:
 
 - **Manage the roster**: 5 starters, up to 10 heroes, with a transfer window at the start of each season.
 - **Train**: rest, light, normal or intense, balancing experience against energy. Upgrading the academy speeds up growth.
-- **Equip**: helmet, chest, legs and boots, in common, rare and legendary rarities. Legendary pieces add special abilities.
+- **Equip**: helmet, chestplate, leggings and boots, in common, rare and legendary rarities. Legendary pieces add special abilities.
 - **Run the finances**: prize money, salaries, sponsors with goals, missions, paid events and investments.
 
 ## Heroes
 
 ![Character screen](docs/screenshots/characters.png)
 
-The in-game **Personagens** screen describes each hero's passive, basic attack and special.
+The in-game **Heroes** screen describes each hero's passive, basic attack and special.
 
 | Hero | Role | Special move |
 |---|---|---|
-| Baluarte | Tank | Shields itself and nearby allies |
-| Colosso | Tank | Grabs an enemy by the foot and slams them around |
-| Abissal | Controller | Swallows an enemy, digests and spits them out |
-| Cerne | Ranged tank | Roots pin the target to the ground |
-| Zênite | Fighter | Flying super punch that launches the target |
-| Bigorna | Fighter | Throws a hammer that returns |
-| Vulto | Assassin | Dashes behind the target |
-| Estalo | Assassin | Punches every enemy in a chain, harder each time |
-| Atirador | Marksman | Fires both barrels in a wide cone |
-| Rebite | Marksman | Builds an automatic turret |
-| Prisma | Mage | A ray that jumps across every enemy on the map |
-| Brasa | Mage | Continuous fire beam |
-| Geada | Controller | Giant ice ball that freezes the target |
+| Bulwark | Tank | Shields itself and nearby allies |
+| Colossus | Tank | Grabs an enemy by the foot and slams them around |
+| Abyssal | Controller | Swallows an enemy, digests and spits them out |
+| Heartwood | Ranged tank | Roots pin the target to the ground |
+| Zenith | Fighter | Flying super punch that launches the target |
+| Anvil | Fighter | Throws a hammer that returns |
+| Shade | Assassin | Dashes behind the target |
+| Snap | Assassin | Punches every enemy in a chain, harder each time |
+| Gunslinger | Marksman | Fires both barrels in a wide cone |
+| Rivet | Marksman | Builds an automatic turret |
+| Prism | Mage | A ray that jumps across every enemy on the map |
+| Ember | Mage | Continuous fire beam |
+| Frost | Controller | Giant ice ball that freezes the target |
 | Aurora | Support | Heals and protects the whole team |
-| Mariposa | Support | Confuses the most dangerous enemy |
+| Moth | Support | Confuses the most dangerous enemy |
 | Zeus | Ranged tank | Storm of lightning strikes |
 | Nebula | Fighter | Gravity field that pulls enemies in and explodes |
 | Yara | Fighter | Vine spear that pulls her in, or drags the target to her |
-| Colmeia | Controller | Swarm that sticks to the target |
-| Sol | Mage | Leaves a burning area on the ground |
+| Hive | Controller | Swarm that sticks to the target |
+| Sunny | Mage | Leaves a burning area on the ground |
 | Nox | Mage | Steals the nearest enemy's special |
-| Gepeto | Controller | Turns an enemy into a puppet |
+| Geppetto | Controller | Turns an enemy into a puppet |
 | Kyrion | Fighter | Trades health for damage |
 | Murion | Duelist | Leaps high and dives with both swords |
 | Moon | Support | Teleports to another corner of the arena |
-| Carrasco | Executioner | Instantly finishes a nearly defeated enemy |
-| Flecha-Sete | Marksman | Five arrows in quick succession |
-| Cartomante | Marksman | Draws a card with a random effect |
-| Relojoeiro | Controller | A clock that stops time inside it |
+| Headsman | Executioner | Instantly finishes a nearly defeated enemy |
+| Seven-Arrows | Marksman | Five arrows in quick succession |
+| Fortune Teller | Marksman | Draws a card with a random effect |
+| Clockmaker | Controller | A clock that stops time inside it |
 | Maestro | Support | Solo that speeds up allies' attacks |
-| Jardineira | Support | Plants a healing flower and a carnivorous one |
+| Gardener | Support | Plants a healing flower and a carnivorous one |
 
 ## Controls and settings
 
 The game is played with the mouse. `Space` or `Esc` pauses a battle.
 
-In **Configurações** (settings) you can change sound and music volume, battle speed (1x, 2x, 4x), screen shake, the arena's perspective view and full screen.
+In **Settings** you can change the language, sound and music volume, battle speed (1x, 2x, 4x), screen shake, the arena's perspective view and full screen.
 
 ## Project structure
 
@@ -122,6 +122,7 @@ In **Configurações** (settings) you can change sound and music volume, battle 
 ├── build.py         draws the sprites and packs everything into jogo.html
 ├── src/             game code
 │   ├── template.html   page, styles and rendering
+│   ├── idioma.js       English translation and language switching
 │   ├── sim.js          arena rules and hero AI (no screen)
 │   ├── liga.js         league, market, training and finances (no screen)
 │   ├── jogo.js         management screens
@@ -156,6 +157,7 @@ Requires Node.js.
 ```
 node tests/teste_liga.js
 node tests/teste_passivas.js
+node tests/teste_idioma.js
 ```
 
-The first covers the league and management rules, the second the hero abilities.
+They cover, in order, the league and management rules, the hero abilities and the English translation.

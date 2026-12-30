@@ -43,10 +43,10 @@ const menu = (() => {
     return cacheTexto.get(chave);
   }
   // texto em HTML: uma imagem por palavra, para quebrar linha sozinho
-  const T = (str, esc = 2, cor = '#f4ead2') => `<span class="px" style="--e:${esc}px" aria-label="${limpo(str)}">${String(str).split(' ').filter(Boolean).map(p => {
+  const T = (texto, esc = 2, cor = '#f4ead2') => { const str = tr(texto); return `<span class="px" style="--e:${esc}px" aria-label="${limpo(str)}">${String(str).split(' ').filter(Boolean).map(p => {
     const i = imagemTexto(p, cor);
     return `<img alt="" src="${i.src}" style="width:calc(${i.w} * var(--e));height:calc(12 * var(--e))">`;
-  }).join('')}</span>`;
+  }).join('')}</span>`; };
 
   // ---------- molduras e icones ----------
   function moldura(borda, luz, meio, sombra) {
@@ -263,8 +263,8 @@ const menu = (() => {
   let logoA, logoB;
   function pintarLogo() {
     const grande = Math.max(4, Math.min(9, Math.floor(Math.min(W * .84 / 72, H * .19 / 9))));
-    logoB = pintarPalavra('SUPER-HERÓIS', grande, ['#fff6c8', '#ffe07a', '#ffc23c', '#f09a24', '#d96a1e']);
-    logoA = pintarPalavra('LIGA DOS', Math.max(2, Math.round(grande * .6)), ['#ffffff', '#e8e0f0', '#bcb0d8']);
+    logoB = pintarPalavra(Idioma.atual === 'en' ? 'LEAGUE' : 'SUPER-HERÓIS', grande, ['#fff6c8', '#ffe07a', '#ffc23c', '#f09a24', '#d96a1e']);
+    logoA = pintarPalavra(Idioma.atual === 'en' ? 'SUPERHERO' : 'LIGA DOS', Math.max(2, Math.round(grande * .6)), ['#ffffff', '#e8e0f0', '#bcb0d8']);
   }
   const alturaLogo = () => logoA.height + logoB.height - 6;
   let espadas = null;
@@ -332,7 +332,7 @@ const menu = (() => {
   }
 
   function escrever(str, y, esc, cor, alfa = 1) {
-    const { px, w } = pontos(str), x0 = Math.round((W - w * esc) / 2);
+    const { px, w } = pontos(tr(str)), x0 = Math.round((W - w * esc) / 2);
     g.globalAlpha = alfa;
     g.fillStyle = '#1a0c14'; for (const [a, b] of px) g.fillRect(x0 + a * esc + 1, y + b * esc + 1, esc, esc);
     g.fillStyle = cor; for (const [a, b] of px) g.fillRect(x0 + a * esc, y + b * esc, esc, esc);
@@ -500,6 +500,7 @@ const menu = (() => {
       chave('c-tremor', 'Tremor da tela', semTremor ? 'Não' : 'Sim') +
       chave('c-vista', 'Arena em perspectiva', perspectiva ? 'Sim' : 'Não') +
       chave('c-vel', 'Velocidade da luta', opcoes.velocidade + 'x') +
+      (luta ? '' : chave('c-idioma', 'Idioma / Language', Idioma.atual === 'en' ? 'English' : 'Português')) +
       chave('c-abertura', 'Abertura do jogo', opcoes.abertura ? 'Sim' : 'Não') +
       chave('c-cheia', 'Tela cheia', document.fullscreenElement ? 'Sim' : 'Não') +
       (noMenu ? chave('c-teste', 'Luta de teste', 'Assistir') : '') +
@@ -510,6 +511,7 @@ const menu = (() => {
     ligar('c-tremor', () => { botaoTremor.onclick(); painelConfig(); });
     ligar('c-vista', () => { botaoVista.onclick(); painelConfig(); });
     ligar('c-vel', () => { opcoes.velocidade = { 1: 2, 2: 4, 4: 1 }[opcoes.velocidade]; gravar(CHAVE_MENU, opcoes); aplicarVelocidade(); painelConfig(); });
+    ligar('c-idioma', () => Idioma.trocar(Idioma.atual === 'en' ? 'pt' : 'en'));
     ligar('c-abertura', () => { opcoes.abertura = !opcoes.abertura; gravar(CHAVE_MENU, opcoes); painelConfig(); });
     ligar('c-cheia', () => { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); Promise.resolve(r).catch(() => {}).finally(() => painel === 'config' && painelConfig()); });
     ligar('c-menu', () => { fechar(); telaInicio(); });
@@ -575,6 +577,6 @@ const menu = (() => {
     }
   });
 
-  const letreiro = (texto, cores, escala = 8) => pintarPalavra(texto, escala, cores).toDataURL();
+  const letreiro = (texto, cores, escala = 8) => pintarPalavra(tr(texto), escala, cores).toDataURL();
   return { abrir, configurar, icone, fimDeLuta, feito, conferir, letreiro, estado: () => ({ fase, painel }) };
 })();
