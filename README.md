@@ -1,6 +1,6 @@
 # Superhero League (Liga dos Super-Heróis)
 
-> **Disclaimer: this is a hobby project, made with AI.** The game was built with [Claude Code](https://claude.com/claude-code): I direct, test and decide; Claude writes the code and draws the pixel art through scripts. It is a personal project for fun and learning, not a commercial product, so expect rough edges and unfinished balancing.
+> **Disclaimer: this is a hobby project, made with AI.** All the ideas are mine: I direct, test and decide everything. The only thing Claude does, through [Claude Code](https://claude.com/claude-code), is write the code and draw the pixel art and animations. It is a personal project for fun and learning, not a commercial product, so expect rough edges and unfinished balancing.
 
 Run a superhero academy in pixel art. Draft your team, sign, train and equip your heroes, then watch AI-controlled 5v5 battles with unique powers and special moves. Climb 11 leagues to the top. An HTML game that runs right in your browser.
 
